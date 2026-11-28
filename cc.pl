@@ -244,18 +244,24 @@ __DATA__
 
     <div class="vr d-none d-md-block"></div>
 
-    <div class="d-flex align-items-end gap-2">
-      <div>
-        <label class="form-label mb-0 small text-muted">Program</label>
-        <select name="program" id="program" class="form-select form-select-sm">
-          <option value="">Select...</option>
+    <div>
+      <label for="program" class="form-label mb-0 small text-muted">Program</label>
+      <select name="program" id="program" class="form-select form-select-sm">
+        <option value="">Select...</option>
 % for my $p (0 .. 239) {
-          <option value="<%= $p %>" <%= $p eq $program ? 'selected' : '' %>><%= $p + 1 %></option>
+        <option value="<%= $p %>" <%= $p eq $program ? 'selected' : '' %>><%= $p + 1 %></option>
 % }
-        </select>
+      </select>
+    </div>
+
+    <div class="vr d-none d-md-block"></div>
+
+    <div>
+      <label class="form-label mb-0 small text-muted">Sequencer</label>
+      <div class="d-flex gap-2">
+        <button type="button" id="start" class="btn btn-success btn-sm">Start</button>
+        <button type="button" id="stop" class="btn btn-outline-danger btn-sm">Stop</button>
       </div>
-      <button type="button" id="start" class="btn btn-success btn-sm">Start</button>
-      <button type="button" id="stop" class="btn btn-outline-danger btn-sm">Stop</button>
     </div>
 
     <div class="vr d-none d-md-block"></div>
