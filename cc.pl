@@ -62,6 +62,7 @@ post '/' => sub ($c) {
   my $val = $c->param('val');
   # say "C: $chan, N: $num, V: $val";
   $device->cc($chan, $num, $val);
+  $c->rendered(204);
 } => 'submit';
 
 post '/connect' => sub ($c) {
@@ -199,6 +200,8 @@ __DATA__
     }
     .green-circle { background-color: #4CAF50; }
     .red-circle { background-color: #ca3833; }
+    .cc-label { white-space: nowrap; width: 1%; }
+    .cc-value-cell { white-space: nowrap; width: 1%; }
   </style>
 </head>
 <body>
@@ -271,7 +274,7 @@ __DATA__
         <div class="mb-3" style="max-width: 12em;">
           <label class="form-label">Part</label>
           <select id="channel" class="form-select">
-% for my $n (0 .. 5) {
+% for my $n (0 .. 15) {
             <option value="<%= $n %>"><%= $n + 1 %></option>
 % }
           </select>
@@ -280,14 +283,14 @@ __DATA__
           <table class="table align-middle">
             <tbody>
 % for my $cc (sort { $ccs->{$a} <=> $ccs->{$b} } keys %$ccs) {
-              <tr>
-                <td class="cc-label"><%= $cc %> (<%= $ccs->{$cc} %>)</td>
-                <td class="text-end"><span id="value-<%= $ccs->{$cc} %>" class="cc-value"><%= $value %></span></td>
-                <td>
-                  <input type="range" id="slider-<%= $ccs->{$cc} %>" min="0" max="127"
-                         value="<%= $value %>" step="1" class="form-range range">
-                </td>
-              </tr>
+            <tr>
+              <td class="cc-label"><%= $cc %> (<%= $ccs->{$cc} %>)</td>
+              <td class="text-end cc-value-cell"><span id="value-<%= $ccs->{$cc} %>" class="cc-value"><%= $value %></span></td>
+              <td>
+                <input type="range" id="slider-<%= $ccs->{$cc} %>" min="0" max="127"
+                      value="<%= $value %>" step="1" class="form-range range">
+              </td>
+            </tr>
 % }
             </tbody>
           </table>
