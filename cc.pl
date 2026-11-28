@@ -57,6 +57,8 @@ get '/' => sub ($c) {
 } => 'display';
 
 post '/' => sub ($c) {
+  return $c->render(text => 'Not connected', status => 409)
+    unless defined $device;
   my $chan = $c->param('channel');
   my $num = $c->param('num');
   my $val = $c->param('val');
@@ -191,7 +193,8 @@ __DATA__
   <style>
     body { font-family: sans-serif; }
     .cc-value { display: inline-block; min-width: 2em; text-align: center; }
-    .cc-label { white-space: nowrap; }
+    .cc-label { white-space: nowrap; width: 1%; }
+    .cc-value-cell { white-space: nowrap; width: 1%; }
     .status-circle {
       width: 20px;
       height: 20px;
@@ -200,8 +203,6 @@ __DATA__
     }
     .green-circle { background-color: #4CAF50; }
     .red-circle { background-color: #ca3833; }
-    .cc-label { white-space: nowrap; width: 1%; }
-    .cc-value-cell { white-space: nowrap; width: 1%; }
   </style>
 </head>
 <body>
@@ -271,9 +272,9 @@ __DATA__
   <div class="card">
     <div class="card-body">
       <form method="post">
-        <div class="mb-3" style="max-width: 12em;">
-          <label class="form-label">Channel</label>
-          <select id="channel" class="form-select">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <label for="channel" class="form-label mb-0">Channel</label>
+          <select id="channel" class="form-select w-auto">
 % for my $n (0 .. 15) {
             <option value="<%= $n %>"><%= $n + 1 %></option>
 % }
@@ -402,10 +403,11 @@ __DATA__
     var patch = $('#patch').val();
     var ccs = '';
 % my $i = 0;
+% my $last = keys(%$ccs) - 1;
 % for my $cc (sort { $ccs->{$a} <=> $ccs->{$b} } keys %$ccs) {
     var value = $('#value-<%= $ccs->{$cc} %>').text();
     ccs = ccs + '<%= $ccs->{$cc} %>:' + value;
-%   if ($i < scalar keys %$ccs) {
+%   if ($i < $last) {
       ccs = ccs + ', ';
 %   }
 %   $i++;
