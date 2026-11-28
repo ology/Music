@@ -272,7 +272,7 @@ __DATA__
     <div class="card-body">
       <form method="post">
         <div class="mb-3" style="max-width: 12em;">
-          <label class="form-label">Part</label>
+          <label class="form-label">Channel</label>
           <select id="channel" class="form-select">
 % for my $n (0 .. 15) {
             <option value="<%= $n %>"><%= $n + 1 %></option>
