@@ -236,7 +236,7 @@ __DATA__
       <div>
         <label class="form-label mb-0 small text-muted">Program</label>
         <select name="program" id="program" class="form-select form-select-sm">
-% for my $p (0 .. 15) {
+% for my $p (0 .. 239) {
           <option value="<%= $p %>" <%= $p eq $program ? 'selected' : '' %>><%= $p + 1 %></option>
 % }
         </select>
