@@ -2,7 +2,7 @@
 
 # Expose control change messages.
 # Usage:
-# morbo cc.pl --verbose --listen http://127.0.0.1:3333
+# perl cc.pl daemon -l http://127.0.0.1:3333 -s nvision
 
 use v5.40;
 use Data::Dumper::Compact qw(ddc);
