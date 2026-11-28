@@ -233,10 +233,22 @@ __DATA__
 
     <div class="vr d-none d-md-block"></div>
 
+    <div>
+      <label for="channel" class="form-label mb-0 small text-muted">Channel</label>
+      <select id="channel" class="form-select form-select-sm">
+% for my $n (0 .. 15) {
+        <option value="<%= $n %>"><%= $n + 1 %></option>
+% }
+      </select>
+    </div>
+
+    <div class="vr d-none d-md-block"></div>
+
     <div class="d-flex align-items-end gap-2">
       <div>
         <label class="form-label mb-0 small text-muted">Program</label>
         <select name="program" id="program" class="form-select form-select-sm">
+          <option value="">Select...</option>
 % for my $p (0 .. 239) {
           <option value="<%= $p %>" <%= $p eq $program ? 'selected' : '' %>><%= $p + 1 %></option>
 % }
@@ -272,14 +284,6 @@ __DATA__
   <div class="card">
     <div class="card-body">
       <form method="post">
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <label for="channel" class="form-label mb-0">Channel</label>
-          <select id="channel" class="form-select w-auto">
-% for my $n (0 .. 15) {
-            <option value="<%= $n %>"><%= $n + 1 %></option>
-% }
-          </select>
-        </div>
         <div class="table-responsive">
           <table class="table align-middle">
             <tbody>
