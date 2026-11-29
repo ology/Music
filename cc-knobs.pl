@@ -444,6 +444,7 @@ __DATA__
   $('#program').change(function(event) {
     var chan = $('#channel').val();
     var program = $('#program').val();
+    resetKnobs();
     $.ajax({
       url: '<%= url_for("program") %>' + '?channel=' + chan + '&program=' + program,
       type: 'POST',
