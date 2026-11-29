@@ -323,7 +323,7 @@ __DATA__
 
 </div>
 
-  <script>
+<script>
   var KNOB_MIN = 0, KNOB_MAX = 127, KNOB_UNSET = 64;
   var ANGLE_START = -135, ANGLE_END = 135;
 
@@ -562,6 +562,6 @@ __DATA__
       }
     });
   });
-  </script>
+</script>
 </body>
 </html>
