@@ -26,16 +26,11 @@ END {
   }
 }
 
-sub devices () {
-  my $devices = output_ports();
-  return $devices;
-}
-
 get '/' => sub ($c) {
   my $name = $c->param('device') || '';
   my $patch = $c->param('patch') || '';
   my $program = $c->param('program') // 0;
-  my $devices = devices();
+  my $devices = output_ports();
   # say ddc $devices;
   unless (-e PATCHES) {
     store({}, PATCHES);
