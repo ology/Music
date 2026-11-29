@@ -1,0 +1,71 @@
+{
+    cc_list => {
+      # Oscillator & Wavetable
+      'Layer Mix' => 20, # (Tx/Rx) – Blend between Layer 1 and Layer 2
+      'Wave Shaper' => 21, # (Tx/Rx) – S-MOD shaping depth
+      'W.S. Env' => 22, # (Tx/Rx) – S-MOD envelope depth
+      'W.S. LFO' => 23, # (Tx/Rx) – S-MOD LFO depth
+      'OSC Pitch LFO' => 24, # (Tx/Rx) – LFO pitch depth
+      'OSC Range' => 25, # (Tx/Rx) – Octave range (16', 8', 4', 2')
+      'Mix Env' => 26, # (Tx/Rx) – Layer Mix envelope depth
+      'Mix LFO' => 27, # (Tx/Rx) – Layer Mix LFO depth
+      'Layer 2 Oct' => 28, # (Tx/Rx) – Layer 2 octave offset (-2 to 0)
+      'Position' => 29, # (Tx/Rx) – Wavetable position for Layers 1 & 2
+      'Pos Rnd Sens' => 30, # (Tx/Rx) – Position random sensitivity
+      'Mix Rnd Sens' => 31, # (Rx only) – Layer Mix random sensitivity
+      'WS Drive' => 35, # (Rx only) – S-MOD distortion/drive
+      'Spread' => 59, # (Tx/Rx) – Stereo spread depth
+      'Position LFO' => 60, # (Tx/Rx) – Wavetable position LFO depth
+      'Position Env' => 61, # (Tx/Rx) – Wavetable position envelope depth
+      'Layer 1 Wave' => 72, # (Tx/Rx) – Wavetable selection (1–63) for Layer 1
+      'Layer 2 Wave' => 73, # (Tx/Rx) – Wavetable selection (1–63) for Layer 2
+      'PD X' => 102, # (Rx only) – Phase Modulation (P-MOD) X depth
+      'PD LFO Depth' => 103, # (Rx only) – P-MOD LFO depth
+      'PD Env Depth' => 104, # (Rx only) – P-MOD envelope depth
+      # Filter
+      'Filter Cutoff' => 3, # (Tx/Rx) – Main filter cutoff frequency
+      'Filter Resonance' => 9, # (Tx/Rx) – Main filter resonance
+      'Filter HPF' => 79, # (Tx/Rx) – -6 dB high-pass filter cutoff
+      'Filter Drive' => 80, # (Tx/Rx) – Filter drive amount (0–3)
+      'Filter LFO Depth' => 81, # (Tx/Rx) – LFO filter cutoff depth
+      'Filter Env' => 82, # (Tx/Rx) – Filter envelope depth
+      'Filter Key Follow' => 83, # (Tx/Rx) – Cutoff keyfollow
+      'Filter Type' => 84, # (Rx only) – Filter model/slope selection
+      # Envelopes (OSC, Filter & Amp)
+      'OSC Env Attack' => 47, # (Tx/Rx)
+      'OSC Env Decay' => 48, # (Tx/Rx)
+      'Filter Env Attack' => 49, # (Tx/Rx)
+      'Filter Env Decay' => 50, # (Tx/Rx)
+      'Filter Env Sustain' => 51, # (Tx/Rx)
+      'Filter Env Release' => 52, # (Tx/Rx)
+      'Amp Env Attack' => 53, # (Tx/Rx)
+      'Amp Env Decay' => 54, # (Tx/Rx)
+      'Amp Env Sustain' => 55, # (Tx/Rx)
+      'Amp Env Release' => 56, # (Tx/Rx)
+      # LFO
+      'LFO Rate' => 14, # (Tx/Rx) – Free-running LFO speed (0–127)
+      'LFO Rate Note' => 15, # (Tx/Rx) – Tempo-synced LFO note division
+      'LFO Delay Time' => 16, # (Tx/Rx) – LFO fade-in delay time
+      'LFO Waveform' => 17, # (Tx/Rx) – Sine, Tri, Saw-Up, Saw-Down, Square, Random
+      'LFO Key Trg' => 18, # (Tx/Rx) – Key trigger sync on/off
+      'Amp LFO Mod' => 109, # (Rx only) – LFO amplitude depth
+      # Effects (Delay & Reverb)
+      'Reverb Send Level' => 91, # (Tx/Rx)
+      'Reverb Time' => 92, # (Tx/Rx)
+      'Delay Send Level' => 93, # (Tx/Rx)
+      'Delay Time (ms)' => 94, # (ms) & Delay Note division (Tx/Rx)
+      'Delay Note division' => 95, # (ms) & Delay Note division (Tx/Rx)
+      'Delay Feedback' => 96, # (Tx/Rx)
+      # Amp, Performance & Voicing
+      'Modulation Wheel' => 1, # (Rx only)
+      'Portamento Time' => 5, # (Tx/Rx)
+      'Pattern Part Level' => 7, # (Rx only)
+      'Pan' => 10, # (Rx only)
+      'Expression' => 11, # (Rx only)
+      'Bend Pitch Range' => 41, # (Rx only)
+      'Sustain' => 64, # (Rx only)
+      'Amp Level' => 110, # (Tx/Rx) – Patch amplifier level
+      'Portamento Switch' => 118, # (Tx/Rx)
+      'Mono/Poly' => 119, # (Tx/Rx) – Solo vs. Poly voicing mode
+    },
+};
