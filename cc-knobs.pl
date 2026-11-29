@@ -161,7 +161,7 @@ post '/delete' => sub ($c) {
 } => 'delete';
 
 plugin Config => { file => 'cc.conf' };
-plugin JSONConfig => { file => $synth . '-cc.conf' };
+plugin JSONConfig => { file => $synth . '-cc.json' };
 
 $cc_list = app->config->{cc_list};
 
