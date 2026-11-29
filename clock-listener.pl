@@ -2,8 +2,7 @@
 
 # Listen for MIDI events.
 
-use v5.36;
-use feature 'try';
+use v5.40;
 use Data::Dumper::Compact qw(ddc);
 use MIDI::RtMidi::FFI::Device ();
 
