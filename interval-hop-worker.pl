@@ -28,6 +28,7 @@ my %opt = (
     verbose  => 0,
 );
 GetOptions(\%opt,
+    'addr=i',
     'port=s',
     'channels=s',
     'octave=i',
