@@ -6,8 +6,12 @@ use IO::Async::Loop;
 use IO::Async::Socket;
 use MIDI::RtMidi::Util qw(out_port);
 
-my $port_name = shift || die "Usage: $0 midi_port_substring\n";
+my $port_name = shift || die "Usage: $0 midi_port_substring [channel] [udp_port]\n";
 my $channel   = shift // 0;
+my $udp_port  = shift // 9000;
+
+die "Bad UDP port '$udp_port'\n"
+  unless $udp_port =~ /\A\d+\z/ && $udp_port > 0 && $udp_port < 65536;
 
 my $ppqn = 24; # pulses per quarter-note
 
@@ -22,14 +26,11 @@ $loop->watch_signal(INT => sub {
     $loop->stop;
 });
 
-# pre-create UDP socket sharing port 9000
 my $raw_sock = IO::Socket::INET->new(
     LocalAddr => '127.0.0.1',
-    LocalPort => 9000,
+    LocalPort => $udp_port,
     Proto     => 'udp',
-    ReuseAddr => 1,
-    ReusePort => 1,
-) or die "Socket error: $!";
+) or die "Cannot bind UDP port $udp_port: $!\n";
 
 my $async_sock = IO::Async::Socket->new(
     handle  => $raw_sock,
@@ -50,5 +51,5 @@ my $async_sock = IO::Async::Socket->new(
 
 $loop->add($async_sock);
 
-print "Worker listening on UDP 9000 -> MIDI port matching '$port_name'\n";
+print "Worker listening on UDP $udp_port -> MIDI port matching '$port_name', channel $channel\n";
 $loop->run;
