@@ -76,6 +76,7 @@ for my $ch (@channels) {
 
 my $cb = sub {
     my ($self, $tick) = @_;
+
     $ticks = $tick * $clock_divider;
 
     # release any notes whose time is up
