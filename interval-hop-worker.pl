@@ -39,12 +39,18 @@ GetOptions(\%opt,
 my @channels = split /\s*,\s*/, $opt{channels};
 my @jumps    = split /\s*,\s*/, $opt{jumps};
 
+my $c = MIDI::ClockDaemon->new(
+    port_name => $opt{port},
+    port_num  => 9000,
+    verbose   => 1,
+);
+
 # we are in 4/4 time...
-my $ppqn          = MIDI::Util::TICKS; # internal ticks per quarter-note = 96
-my $clock_divider = $ppqn / 24;        # MIDI clock is always 24 per quarter
-my $phrase_ticks  = 4 * $ppqn;         # whole note = 384 ticks
-my $ticks         = 0;                 # clock ticks
-my $phrase_count  = 0;                 # quarter-notes played
+my $ppqn          = $c->ppqn;   # internal ticks per quarter-note
+my $clock_divider = $ppqn / 24; # MIDI clock is always 24 per quarter
+my $phrase_ticks  = 4 * $ppqn;  # whole note = 384 ticks
+my $ticks         = 0;          # clock ticks
+my $phrase_count  = 0;          # quarter-notes played
 
 my @active;  # { channel => $ch, note => $pitch, off_tick => $when_it_should_stop }
 my @pending; # { channel => $ch, note => $pitch, on_tick => $when_it_should_start }
@@ -67,12 +73,6 @@ for my $ch (@channels) {
         pool => [qw(wn dhn hn dqn qn den en sn)],
     );
 }
-
-my $c = MIDI::ClockDaemon->new(
-    port_name => $opt{port},
-    port_num  => 9000,
-    verbose   => 1,
-);
 
 my $cb = sub {
     my ($self, $tick) = @_;
