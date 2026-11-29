@@ -6,7 +6,7 @@
 
 use v5.40;
 use Data::Dumper::Compact qw(ddc);
-use MIDI::RtMidi::Util qw(out_port stop_device);
+use MIDI::RtMidi::Util qw(out_port output_ports stop_device);
 use Mojolicious::Lite -signatures;
 use Mojo::Util 'getopt';
 use Storable qw(retrieve store);
@@ -27,9 +27,8 @@ END {
 }
 
 sub devices () {
-  my $midi_out = RtMidiOut->new;
-  my @devices = keys $midi_out->get_all_port_names()->%*;
-  return \@devices;
+  my $devices = output_ports();
+  return $devices;
 }
 
 get '/' => sub ($c) {
