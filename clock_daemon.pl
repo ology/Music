@@ -7,11 +7,7 @@ use IO::Socket::INET;
 use Socket qw(pack_sockaddr_in inet_aton);
 
 my $bpm   = shift || 60; # beats per minute
-my @ports = @ARGV ? @ARGV : (9000);
-
-for my $p (@ports) {
-  die "Bad UDP port '$p'\n" unless $p =~ /\A\d+\z/ && $p > 0 && $p < 65536;
-}
+my @ports = map { 9000 + $_ } 0 .. 15;
 
 my $ppqn          = 24;                    # pulses per quarter-note
 my $tick_interval = 60 / ($bpm * $ppqn);   # ~0.020833s at 120 BPM
@@ -41,5 +37,5 @@ my $timer = IO::Async::Timer::Periodic->new(
 $loop->add($timer);
 $timer->start;
 
-say "IO::Async Clock Daemon running at $bpm BPM, sending to $host ports @ports...";
+say "IO::Async Clock Daemon running at $bpm BPM, sending to $host ports $ports[0]-$ports[-1]...";
 $loop->run;
