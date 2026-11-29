@@ -10,11 +10,8 @@
 use v5.40;
 use Data::Dumper::Compact qw(ddc);    # debugging
 use Getopt::Long qw(GetOptions);      # cli processing
-use IO::Async::Loop ();               # async
-use IO::Async::Timer::Periodic ();    # async
-use MIDI::ClockDaemon ();
-use MIDI::RtMidi::Util qw(out_port);  # rt-midi
-use MIDI::Util qw(dura_size TICKS);   # motif durations
+use MIDI::ClockDaemon ();             # timing
+use MIDI::Util qw(dura_size);         # motif durations
 use Music::Duration::Partition ();    # rhythmic phrases
 use Music::Scales qw(get_scale_MIDI); # pitches
 use Music::VoiceGen ();               # voices!
@@ -22,9 +19,8 @@ use Music::VoiceGen ();               # voices!
 my %opt = (
     port     => 'nvision',   # required MIDI device name fragment
     channels => '4,5',       # two or more distinct midi channels (0 .. 15)
-    bpm      => 70,          # beats-per-minute
     octave   => 2,           # 0 .. 9
-    pitches  => 3,           # number of octaves
+    num      => 3,           # number of octaves
     scale    => 'minor',     # scale name
     tonic    => 'A',         # scale key base note
     jumps    => '-3,-2,2,3', # allowed interval jumps
@@ -32,7 +28,6 @@ my %opt = (
 );
 GetOptions(\%opt,
     'port=s',
-    'bpm=i',
     'channels=s',
     'octave=i',
     'scale=s',
@@ -45,12 +40,11 @@ my @channels = split /\s*,\s*/, $opt{channels};
 my @jumps    = split /\s*,\s*/, $opt{jumps};
 
 # we are in 4/4 time...
-my $ppqn           = MIDI::Util::TICKS;       # internal ticks per quarter-note = 96
-my $clock_divider  = $ppqn / 24;              # MIDI clock is always 24 per quarter
-my $phrase_ticks   = 4 * $ppqn;               # whole note = 384 ticks
-my $clock_interval = 60 / $opt{bpm} / $ppqn;  # seconds per tick
-my $ticks          = 0;                       # clock ticks
-my $phrase_count   = 0;                       # quarter-notes played
+my $ppqn          = MIDI::Util::TICKS; # internal ticks per quarter-note = 96
+my $clock_divider = $ppqn / 24;        # MIDI clock is always 24 per quarter
+my $phrase_ticks  = 4 * $ppqn;         # whole note = 384 ticks
+my $ticks         = 0;                 # clock ticks
+my $phrase_count  = 0;                 # quarter-notes played
 
 my @active;  # { channel => $ch, note => $pitch, off_tick => $when_it_should_stop }
 my @pending; # { channel => $ch, note => $pitch, on_tick => $when_it_should_start }
@@ -59,7 +53,7 @@ my %voice;
 for my ($i, $ch) (indexed @channels) {
     my @pool = map {
         get_scale_MIDI($opt{tonic}, $opt{octave} + $i + $_, $opt{scale})
-    } 0 .. $opt{pitches} - 1;
+    } 0 .. $opt{num} - 1;
     $voice{$ch} = Music::VoiceGen->new(
         pitches   => \@pool,
         intervals => \@jumps,
