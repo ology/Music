@@ -17,6 +17,7 @@ use Music::Scales qw(get_scale_MIDI); # pitches
 use Music::VoiceGen ();               # voices!
 
 my %opt = (
+    addr     => 9000,        # udp port
     port     => 'nvision',   # required MIDI device name fragment
     channels => '4,5',       # two or more distinct midi channels (0 .. 15)
     octave   => 2,           # 0 .. 9
@@ -41,7 +42,7 @@ my @jumps    = split /\s*,\s*/, $opt{jumps};
 
 my $c = MIDI::ClockDaemon->new(
     port_name => $opt{port},
-    port_num  => 9000,
+    port_num  => $opt{addr},
     verbose   => 1,
 );
 
