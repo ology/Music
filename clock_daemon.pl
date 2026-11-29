@@ -7,6 +7,7 @@ use IO::Socket::INET;
 use Socket qw(pack_sockaddr_in inet_aton);
 
 my $bpm   = shift || 60; # beats per minute
+
 my @ports = map { 9000 + $_ } 0 .. 15;
 
 my $ppqn          = 24;                    # pulses per quarter-note
