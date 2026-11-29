@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 
-# Bi-timbral generative sequence of phrases
+# Multi-timbral generative sequence of phrases.
 
 # Examples:
 # perl interval-hop.pl --verbose
