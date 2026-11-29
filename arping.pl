@@ -27,7 +27,6 @@ use MIDI::RtMidi::Util qw(out_port stop_device); # rt-midi
 use Music::MelodicDevice::Arpeggiation ();       # arpeggiation
 use Music::Scales qw(get_scale_MIDI);            # pitches
 use Music::VoiceGen ();                          # program change
-use POSIX qw(_exit);                             # skip global destruction
 
 use constant ARP_TICKS => Music::MelodicDevice::Arpeggiation::TICKS();
 
