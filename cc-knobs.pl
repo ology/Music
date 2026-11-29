@@ -160,10 +160,10 @@ post '/delete' => sub ($c) {
   }
 } => 'delete';
 
-plugin Config => { file => $synth . '-cc.conf' };
-$cc_list = app->config->{cc_list};
-
 plugin Config => { file => 'cc.conf' };
+plugin JSONConfig => { file => $synth . '-cc.conf' };
+
+$cc_list = app->config->{cc_list};
 
 my $log = Mojo::Log->new(
   path  => app->config->{log_path},
