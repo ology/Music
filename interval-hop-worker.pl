@@ -4,8 +4,8 @@
 
 # Examples:
 # perl interval-hop.pl --verbose
-# perl interval-hop.pl --verbose --channels=0,1 --port=synth
-# perl interval-hop.pl --v --c=0,1 --p=synth # <- same
+# perl interval-hop.pl --verbose --channels='0,1' --port=synth
+# perl interval-hop.pl --v --c='0,1' --p=synth # <- same
 
 use v5.40;
 use Data::Dumper::Compact qw(ddc);    # debugging
