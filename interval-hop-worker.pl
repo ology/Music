@@ -82,19 +82,18 @@ my $c = MIDI::ClockDaemon->new(
 
 my $cb = sub {
     my ($self, $tick) = @_;
+    $ticks = $tick * $clock_divider;
 
     # release any notes whose time is up
     for my $i (reverse 0 .. $#active) {
         if ($ticks >= $active[$i]{off_tick}) {
-            say "OFF";
             $self->midi_out->note_off($active[$i]{channel}, $active[$i]{note}, 0);
             splice @active, $i, 1;
         }
     }
 
     # start a new phrase on every quarter-note boundary
-    if (($ticks - 1) % $phrase_ticks == 0) {
-        say "ON";
+    if ($ticks % $phrase_ticks == 0) {
         trigger_notes($phrase_count);
         $phrase_count++;
     }
