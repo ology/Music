@@ -254,7 +254,7 @@ sub trigger_notes ($phrase) {
 
     state $announced = -1;
     if ($opt{verbose} && $announced != $index) {
-        say "$phrase. New hunk: ", join(',', map { $_ + 1 } $group->@*);
+        say 'New hunk: ', join(',', map { $_ + 1 } $group->@*);
         $announced = $index;
     }
 
