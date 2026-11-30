@@ -5,6 +5,7 @@
 # tones. So have that or something else 4x-timbral running! :)
 
 # Examples:
+# perl sh-4d-hop.pl --v
 # verbose, bpm, channels, (program) list, remove:
 # perl sh-4d-hop.pl --v --b=90 --l=-1 --r
 # 2 of 4 channels (default) at a time, changing the group every 8 bars:
