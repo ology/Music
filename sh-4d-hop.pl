@@ -37,7 +37,7 @@ my %opt = (
     num_oct  => 2,            # number of octaves
     scale    => 'major',      # scale/mode name
     tonic    => 'C',          # scale key base note
-    groups   => '',           # allowed durations per channel, like '37=wn,dhn,hn,dqn,qn,en'
+    groups   => '',           # allowed durations per patch, like '37=wn,dhn,hn,dqn,qn,en'
     jumps    => '-4,-3,-2,2,3,4', # allowed interval jumps
     hunk     => 2,            # how many channels to play simultaneously
     effect   => 4,            # how many bars to hold before changing
