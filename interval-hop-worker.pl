@@ -50,7 +50,7 @@ my $c = MIDI::ClockDaemon->new(
 # we are in 4/4 time...
 my $ppqn          = $c->ppqn;   # internal ticks per quarter-note
 my $clock_divider = $ppqn / 24; # MIDI clock is always 24 per quarter
-my $phrase_ticks  = 4 * $ppqn;  # whole note = 384 ticks
+my $phrase_ticks  = 4 * $ppqn;  # whole note
 my $ticks         = 0;          # clock ticks
 my $phrase_count  = 0;          # quarter-notes played
 
@@ -89,7 +89,7 @@ my $cb = sub {
         }
     }
 
-    # start a new phrase on every quarter-note boundary
+    # start a new phrase on every whole-note boundary
     if ($ticks % $phrase_ticks == 0) {
         trigger_notes($phrase_count);
         $phrase_count++;
@@ -124,7 +124,7 @@ sub trigger_notes ($i) {
             };
             $on_tick += $length;
         }
-        say "$i. Channel $ch: ", join(' ', $motif->@*) if $opt{verbose};
+        say "$i. Channel $ch: ", join(' ', @$motif) if $opt{verbose};
     }
 }
 

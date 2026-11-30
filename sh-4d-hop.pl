@@ -115,7 +115,7 @@ say 'Hunk size ', $hunk, ' of ', scalar(@channels), ' channels = ',
 # we are in 4/4 time...
 my $ppqn           = TICKS;                   # internal ticks per quarter-note = 96
 my $clock_divider  = $ppqn / 24;              # MIDI clock is always 24 per quarter
-my $phrase_ticks   = 4 * $ppqn;               # a phrase is a whole note = 384 ticks
+my $phrase_ticks   = 4 * $ppqn;               # a phrase is one measure
 my $clock_interval = 60 / $opt{bpm} / $ppqn;  # seconds per tick
 my $ticks          = 0;                       # zero-based clock ticks
 my $phrase_count   = 0;                       # phrases (bars) played
