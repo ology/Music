@@ -82,12 +82,16 @@ my $cb = sub {
     $ticks = $tick * $clock_divider;
 
     # release any notes whose time is up
-    for my $i (reverse 0 .. $#active) {
-        if ($ticks >= $active[$i]{off_tick}) {
-            $self->midi_out->note_off($active[$i]{channel}, $active[$i]{note}, 0);
-            splice @active, $i, 1;
+    my @still_active;
+    for my $note (@active) {
+        if ($ticks >= $note->{off_tick}) {
+            $self->midi_out->note_off($note->{channel}, $note->{note}, 0);
+        }
+        else {
+            push @still_active, $note;
         }
     }
+    @active = @still_active;
 
     # start a new phrase on every whole-note boundary
     if ($ticks % $phrase_ticks == 0) {
