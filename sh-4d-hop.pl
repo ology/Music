@@ -6,7 +6,7 @@
 
 # Examples:
 # perl sh-4d-hop.pl --v
-# verbose, bpm, channels, (program) list, remove:
+# verbose, bpm, (program) list, remove:
 # perl sh-4d-hop.pl --v --b=90 --l=-1 --r
 # 2 of 4 channels (default) at a time, changing the group every 8 bars:
 # perl sh-4d-hop.pl --verbose --hunk=2 --effect=8
