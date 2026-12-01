@@ -151,7 +151,7 @@ my $cb = sub ($self, $tick) {
     for my $t ($next .. $target) {
         # send everything scheduled for this tick
         if (my $events = delete $schedule{$t}) {
-            say ddc $events;
+            # say ddc $events;
             for my $event (@$events) {
                 my ($method, @args) = @$event;
                 $self->midi_out->$method(@args);
