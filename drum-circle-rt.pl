@@ -26,7 +26,7 @@ use MIDI::Util qw(dura_size TICKS); # handy
 use Music::Duration::Partition ();  # rhythmic phrases
 use Pod::Usage qw(pod2usage);       # help
 
-use constant CHANNEL => 9; # the standard percussion channel (10, zero-based)
+use constant CHANNEL => 9; # the zero-based percussion channel
 
 my %opt = (
     udp       => 9000,           # udp port of the clock daemon (9000 .. 9015)
