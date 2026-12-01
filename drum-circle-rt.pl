@@ -17,14 +17,14 @@
 # a MIDI port with the first, send_clock should be off for one of them.
 
 use v5.40;
-use Data::Dumper::Compact qw(ddc);
-use Getopt::Long qw(GetOptions);                 # cli processing
-use List::Util qw(shuffle);                      # unique drum choices
-use MIDI::ClockDaemon ();                        # timing
-use MIDI::Drummer::Tiny ();                      # percussion note numbers
-use MIDI::Util qw(dura_size midi_dump TICKS);    # handy
-use Music::Duration::Partition ();               # rhythmic phrases
-use Pod::Usage qw(pod2usage);                    # help
+use Data::Dumper::Compact qw(ddc);  # debugging
+use Getopt::Long qw(GetOptions);    # cli processing
+use List::Util qw(shuffle);         # unique drum choices
+use MIDI::ClockDaemon ();           # timing
+use MIDI::Drummer::Tiny ();         # percussion note numbers
+use MIDI::Util qw(dura_size TICKS); # handy
+use Music::Duration::Partition ();  # rhythmic phrases
+use Pod::Usage qw(pod2usage);       # help
 
 use constant CHANNEL => 9; # the standard percussion channel (10, zero-based)
 
@@ -113,9 +113,6 @@ my $generator = Music::Duration::Partition->new(
     size => $opt{beats},
     pool => \@pool,
 );
-
-my $names = midi_dump('notenum2percussion');
-my $width = length $opt{drummers};
 
 my %schedule; # tick => [ [ method, @args ], ... ] of MIDI messages to send
 
