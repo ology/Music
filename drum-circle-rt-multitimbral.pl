@@ -1,21 +1,20 @@
 #!/usr/bin/env perl
 
-# A 16x multi-timbral drum circle, run as a MIDI::ClockDaemon worker.
-# Each drummer plays one percussion instrument on its own MIDI channel.
+# A drum circle, run as a MIDI::ClockDaemon worker. Each drummer plays
+# one percussion instrument on the standard percussion channel (10).
 #
 # Start the clock first (it sets the tempo), then this worker:
 # perl clock-daemon.pl 90
-# perl drum-circle-rt-multitimbral.pl --verbose
+# perl drum-circle-rt.pl --verbose
 #
 # Examples:
-# perl drum-circle-rt-multitimbral.pl --help                  # -? or --man
-# perl drum-circle-rt-multitimbral.pl --v --p='SH-4d' --drummers=16 --a=9002
-# perl drum-circle-rt-multitimbral.pl --beats=5 --pool='thn tqn ten tsn'
+# perl drum-circle-rt.pl --help                  # -? or --man
+# perl drum-circle-rt.pl --v --p='U2MIDI' --drummers=8 --u=9002
+# perl drum-circle-rt.pl --beats=5 --pool='thn tqn ten tsn'
 # a second worker needs its own udp port (9000 .. 9015) and, if it shares
 # a MIDI port with the first, send_clock should be off for one of them.
 
 use v5.40;
-use Data::Dumper::Compact qw(ddc);               # debugging
 use Getopt::Long qw(GetOptions);                 # cli processing
 use List::Util qw(shuffle);                      # unique drum choices
 use MIDI::ClockDaemon ();                        # timing
@@ -24,10 +23,12 @@ use MIDI::Util qw(dura_size midi_dump TICKS);    # handy
 use Music::Duration::Partition ();               # rhythmic phrases
 use Pod::Usage qw(pod2usage);                    # help
 
+use constant CHANNEL => 9; # the standard percussion channel (10, zero-based)
+
 my %opt = (
     udp       => 9000,           # udp port of the clock daemon (9000 .. 9015)
     port      => 'fluidsynth',   # MIDI output name fragment
-    drummers  => 4,              # number of drummers (1 .. 16, one per channel)
+    drummers  => 4,              # number of drummers
     extend    => 4,              # bars to play after all drummers have entered
     measures  => 4,              # bars each drummer plays before the next joins
     beats     => 4,              # beats in a drummer's phrase motif (and a bar)
@@ -49,8 +50,7 @@ GetOptions(\%opt,
 pod2usage(1) if $opt{help};
 pod2usage(-exitval => 0, -verbose => 2) if $opt{man};
 
-die "--drummers must be 1 .. 16 (one per MIDI channel)\n"
-    if $opt{drummers} < 1 || $opt{drummers} > 16;
+die "--drummers must be at least 1\n" if $opt{drummers} < 1;
 die "--measures must be at least 1\n" if $opt{measures} < 1;
 die "--extend must be at least 1\n"   if $opt{extend}   < 1;
 die "--beats must be at least 1\n"    if $opt{beats}    < 1;
@@ -63,7 +63,7 @@ my @drums = (
     # $kit->mute_hi_conga, $kit->cabasa, $kit->maracas, $kit->hi_bongo, $kit->mute_triangle, # 5 QUIET ONES
     $kit->low_bongo, $kit->open_hi_conga, $kit->low_conga, $kit->short_guiro, $kit->claves, $kit->hi_wood_block, $kit->low_wood_block, # 7
     $kit->high_agogo, $kit->low_agogo, $kit->tambourine, $kit->cowbell, $kit->open_triangle, # 5
-    $kit->vibraslap, $kit->high_timbale, $kit->low_timbale, $kit->mute_cuica, $kit->open_cuica, # 5 (enough for 16 drummers)
+    # $kit->vibraslap, $kit->high_timbale, $kit->low_timbale, $kit->mute_cuica, $kit->open_cuica, # 5
     # $kit->hi_tom, $kit->hi_mid_tom, $kit->low_mid_tom, $kit->low_tom, $kit->hi_floor_tom, $kit->low_floor_tom, # 6 drum kit toms
     # $kit->kick, $kit->snare, $kit->open_hh, $kit->pedal_hh, # 4 Western backbeat
 );
@@ -96,17 +96,15 @@ my $width = length $opt{drummers};
 
 my %schedule; # tick => [ [ method, @args ], ... ] of MIDI messages to send
 
-# Each drummer gets a unique drum, a motif, and a MIDI channel (0 .. 15).
+# Each drummer gets a unique drum and a motif.
 # Drummer n joins after (n - 1) * measures bars, then plays to the end.
 my @picked = (shuffle @drums)[ 0 .. $opt{drummers} - 1 ];
 for my $n (1 .. $opt{drummers}) {
-    my $channel = $n - 1;
-    my $drum    = $picked[$channel];
-    my $motif   = $generator->motif;
+    my $drum  = $picked[ $n - 1 ];
+    my $motif = $generator->motif;
 
     # Tell them what they've won!
-    printf "%*d. channel %*d %-19s: %s\n",
-        $width, $n, $width, $n, $names->{$drum}, join(' ', @$motif);
+    printf "%*d. %-19s: %s\n", $width, $n, $names->{$drum}, join(' ', @$motif);
 
     for my $bar (($n - 1) * $opt{measures} .. $total_bars - 1) {
         my $tick = $bar * $bar_ticks;
@@ -114,8 +112,8 @@ for my $n (1 .. $opt{drummers}) {
             my $length = int(dura_size($duration) * $ppqn + 0.5) || 1;
             # a fluctuating velocity between f and fff
             my $velocity = 96 + int rand 32;
-            push    $schedule{$tick}->@*,           [ note_on  => $channel, $drum, $velocity ];
-            unshift $schedule{$tick + $length}->@*, [ note_off => $channel, $drum, 0 ]; # offs first
+            push    $schedule{$tick}->@*,           [ note_on  => CHANNEL, $drum, $velocity ];
+            unshift $schedule{$tick + $length}->@*, [ note_off => CHANNEL, $drum, 0 ]; # offs first
             $tick += $length;
         }
     }
@@ -162,23 +160,22 @@ __END__
 
 =head1 NAME
 
-drum-circle-rt-multitimbral.pl
+drum-circle-rt.pl
 
 =head1 SYNOPSIS
 
-  $ perl drum-circle-rt-multitimbral.pl --help               # -? or --man
+  $ perl drum-circle-rt.pl --help                   # -? or --man
   $ perl clock-daemon.pl 90                         # in another terminal
-  $ perl drum-circle-rt-multitimbral.pl                      # use defaults
-  $ perl drum-circle-rt-multitimbral.pl --drummers=16 --extend=2 --measures=3 --port='SH-4d'
-  $ perl drum-circle-rt-multitimbral.pl --beats=5 --pool='thn tqn ten tsn' # 5/4 triplets? YMMV
+  $ perl drum-circle-rt.pl                          # use defaults
+  $ perl drum-circle-rt.pl --drummers=8 --extend=2 --measures=3 --port='U2MIDI'
+  $ perl drum-circle-rt.pl --beats=5 --pool='thn tqn ten tsn' # 5/4 triplets? YMMV
 
 =head1 DESCRIPTION
 
 This program simulates a "drum circle", which may include friendly
 hippies, as a L<MIDI::ClockDaemon> worker. Each drummer plays a single
-percussion instrument on its own MIDI channel (drummer 1 on channel 1,
-and so on, up to 16), so use a multi-timbral drum synth. The tempo is
-set by the clock daemon, not by this program.
+percussion instrument, all on the standard percussion channel (MIDI
+channel 10). The tempo is set by the clock daemon, not by this program.
 
 =head1 OPTIONS
 
@@ -194,7 +191,7 @@ Name fragment of the MIDI output.
 
 =item B<--drummers>
 
-Number of drummers, 1 .. 16.
+Number of drummers, up to the number of enabled percussion instruments.
 
 =item B<--measures>
 
