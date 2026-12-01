@@ -1,7 +1,7 @@
 #!/usr/bin/env perl
 
-# A drum circle, run as a MIDI::ClockDaemon worker. Each drummer plays
-# one percussion instrument on the standard percussion channel (10).
+# A drum circle, run as a MIDI::ClockDaemon worker. Each drummer
+# plays one percussion instrument on the percussion channel.
 #
 # Start the clock first (it sets the tempo), then this worker:
 # perl clock-daemon.pl 90
@@ -13,8 +13,10 @@
 # perl drum-circle-rt.pl --beats=5 --pool='thn tqn ten tsn'
 # perl drum-circle-rt.pl --range='35,45'         # only notes 35 .. 45
 # perl drum-circle-rt.pl --change=8              # program 8 (a "room" kit on GM2/GS)
-# a second worker needs its own udp port (9000 .. 9015) and, if it shares
-# a MIDI port with the first, send_clock should be off for one of them.
+#
+# n.b. a second worker needs its own udp port (9000 .. 9015) and, if
+# it shares a MIDI port with the first, send_clock should be off for
+# one of them.
 
 use v5.40;
 use Data::Dumper::Compact qw(ddc);  # debugging
