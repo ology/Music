@@ -42,6 +42,10 @@ GetOptions(\%opt,
 
 my @channels = split /\s*,\s*/, $opt{channels};
 my @jumps    = split /\s*,\s*/, $opt{jumps};
+if ($opt{bass}) {
+    unshift @jumps, -12;
+    push @jumps, 12;
+}
 
 my $c = MIDI::ClockDaemon->new(
     port_name => $opt{port},
