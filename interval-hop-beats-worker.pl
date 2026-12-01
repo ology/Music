@@ -36,7 +36,7 @@ my %opt = (
     num_oct  => 2,            # number of octaves
     scale    => 'major',      # scale name
     tonic    => 'C',          # scale key base note
-    groups   => -1,           # ;-separated durations per channel or -1
+    groups   => -1,           # ;-separated csv pool of durations per channel or -1 for default
     jumps    => '-3,-2,2,3',  # allowed interval jumps
     hunk     => 2,            # how many channels to play simultaneously
     effect   => 4,            # how many bars to hold a hunk before changing it
@@ -74,7 +74,7 @@ my %pool;
 my @groups = $opt{groups} eq '-1' ? () : split /;/, $opt{groups};
 for my $group (@groups) {
     my ($chan, $durations) = split /=/, $group, 2;
-    die "--groups entries must look like '1=wn,hn;2=qn,en', or -1 for none\n"
+    die "channel --groups entries must look like '1=wn,hn;2=qn,en', or -1 for none\n"
         unless defined $durations && $chan =~ /\A\d+\z/ && $chan >= 1;
     $pool{ $chan - 1 } = [ split /\s*,\s*/, $durations ];
 }
