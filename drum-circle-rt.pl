@@ -57,11 +57,9 @@ GetOptions(\%opt,
 pod2usage(1) if $opt{help};
 pod2usage(-exitval => 0, -verbose => 2) if $opt{man};
 
-die "--drummers must be at least 1\n" if $opt{drummers} < 1;
-die "--measures must be at least 1\n" if $opt{measures} < 1;
-die "--extend must be at least 1\n"   if $opt{extend}   < 1;
-die "--beats must be at least 1\n"    if $opt{beats}    < 1;
-
+for my $option (qw(drummers measures extend beats)) {
+    die "--$option must be at least 1\n" if $opt{$option} < 1;
+}
 # the program to change to, if any (a raw MIDI value, like the note range)
 if ($opt{change} ne '-1') {
     die "--change must be a program number 0 .. 127, or -1 for none\n"
