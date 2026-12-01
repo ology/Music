@@ -25,7 +25,7 @@ use Music::Duration::Partition ();               # rhythmic phrases
 use Pod::Usage qw(pod2usage);                    # help
 
 my %opt = (
-    addr      => 9000,           # udp port of the clock daemon (9000 .. 9015)
+    udp       => 9000,           # udp port of the clock daemon (9000 .. 9015)
     port      => 'fluidsynth',   # MIDI output name fragment
     drummers  => 4,              # number of drummers (1 .. 16, one per channel)
     extend    => 4,              # bars to play after all drummers have entered
@@ -35,7 +35,7 @@ my %opt = (
     verbose   => 0,
 );
 GetOptions(\%opt,
-    'addr=i',
+    'udp=i',
     'port|p=s',
     'drummers=i',
     'extend=i',
@@ -74,7 +74,7 @@ die "Can't have more drummers ($opt{drummers}) than instruments!\n"
 
 my $c = MIDI::ClockDaemon->new(
     port_name => $opt{port},
-    port_num  => $opt{addr},
+    port_num  => $opt{udp},
     verbose   => $opt{verbose} ? 1 : 0,
 );
 
@@ -184,7 +184,7 @@ set by the clock daemon, not by this program.
 
 =over 4
 
-=item B<--addr>
+=item B<--udp>
 
 UDP port of the clock daemon (9000 .. 9015).
 
