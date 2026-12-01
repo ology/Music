@@ -8,11 +8,11 @@
 # perl drum-circle-rt.pl --verbose
 #
 # Examples:
-# perl drum-circle-rt.pl --help                  # -? or --man
-# perl drum-circle-rt.pl --v --p='U2MIDI' --drummers=8 --u=9002
+# perl drum-circle-rt.pl --help # -? or --man
+# perl drum-circle-rt.pl --v --p='U2MIDI' --d=8 --u=9002
 # perl drum-circle-rt.pl --beats=5 --pool='thn tqn ten tsn'
-# perl drum-circle-rt.pl --range='35,45'         # only notes 35 .. 45
-# perl drum-circle-rt.pl --change=8              # program 8 (a "room" kit on GM2/GS)
+# perl drum-circle-rt.pl --range='35,45' # only notes 35 .. 45
+# perl drum-circle-rt.pl --change=8      # program 8 (a "room" kit on GM2/GS)
 #
 # n.b. a second worker needs its own udp port (9000 .. 9015) and, if
 # it shares a MIDI port with the first, send_clock should be off for
