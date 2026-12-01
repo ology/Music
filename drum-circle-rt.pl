@@ -12,6 +12,7 @@
 # perl drum-circle-rt.pl --v --p='U2MIDI' --drummers=8 --u=9002
 # perl drum-circle-rt.pl --beats=5 --pool='thn tqn ten tsn'
 # perl drum-circle-rt.pl --range='35,45'         # only notes 35 .. 45
+# perl drum-circle-rt.pl --change=9              # program 9 (a "room" kit on GM2/GS)
 # a second worker needs its own udp port (9000 .. 9015) and, if it shares
 # a MIDI port with the first, send_clock should be off for one of them.
 
@@ -36,6 +37,7 @@ my %opt = (
     beats     => 4,              # beats in a drummer's phrase motif (and a bar)
     pool      => 'qn den en sn', # pool of possible phrase durations
     range     => -1,             # 'min,max' note numbers (0 .. 127) or -1 for all
+    change    => -1,             # initial program change (1 .. 128) or -1 for none
     verbose   => 0,
 );
 GetOptions(\%opt,
@@ -47,6 +49,7 @@ GetOptions(\%opt,
     'beats=i',
     'pool=s',
     'range=s',
+    'change=s',
     'verbose|v',
     'help|?',
     'man',
@@ -58,6 +61,14 @@ die "--drummers must be at least 1\n" if $opt{drummers} < 1;
 die "--measures must be at least 1\n" if $opt{measures} < 1;
 die "--extend must be at least 1\n"   if $opt{extend}   < 1;
 die "--beats must be at least 1\n"    if $opt{beats}    < 1;
+
+# the program to change to (zero-based), if any
+my $program;
+if ($opt{change} ne '-1') {
+    die "--change must be a program number 1 .. 128, or -1 for none\n"
+        unless $opt{change} =~ /\A\d+\z/ && $opt{change} >= 1 && $opt{change} <= 128;
+    $program = $opt{change} - 1;
+}
 
 # only used for its percussion note numbers: nothing is written
 my $kit = MIDI::Drummer::Tiny->new;
@@ -120,7 +131,7 @@ for my $n (1 .. $opt{drummers}) {
     my $motif = $generator->motif;
 
     # Tell them what they've won!
-    printf "%*d. %-19s: %s\n", $width, $n, $names->{$drum}, join(' ', @$motif);
+    printf "%d. %s\n", $n, join(' ', @$motif);
 
     for my $bar (($n - 1) * $opt{measures} .. $total_bars - 1) {
         my $tick = $bar * $bar_ticks;
@@ -133,6 +144,13 @@ for my $n (1 .. $opt{drummers}) {
             $tick += $length;
         }
     }
+}
+
+# change the program (drum kit) once, before the first note (midi_out is lazy, and ready now)
+if (defined $program) {
+    $c->midi_out->program_change(CHANNEL, $program);
+    say 'Changed to program ', $program + 1, ' on channel ', CHANNEL + 1
+        if $opt{verbose};
 }
 
 my $base;           # daemon tick we joined on, so our counting starts at zero
@@ -186,6 +204,7 @@ drum-circle-rt.pl
   $ perl drum-circle-rt.pl                          # use defaults
   $ perl drum-circle-rt.pl --drummers=8 --extend=2 --measures=3 --port='U2MIDI'
   $ perl drum-circle-rt.pl --range='35,45'          # only notes 35 .. 45
+  $ perl drum-circle-rt.pl --change=42              # start with program 42
   $ perl drum-circle-rt.pl --beats=5 --pool='thn tqn ten tsn' # 5/4 triplets? YMMV
 
 =head1 DESCRIPTION
@@ -233,6 +252,12 @@ Space-separated pool of possible phrase durations.
 A C<min,max> range of MIDI note numbers (0 .. 127). Only the enabled
 percussion instruments inside this range are played. Use C<-1> (the
 default) for no limit.
+
+=item B<--change>
+
+A program number (1 .. 128) to send once, on the percussion channel,
+before the first note. Use C<-1> (the default) to send no program
+change.
 
 =item B<--verbose> (or B<-v>)
 
