@@ -148,9 +148,9 @@ if ($opt{change} ne '-1') {
         if $opt{verbose};
 }
 
-my $base;           # daemon tick we joined on, so our counting starts at zero
-my $next     = 0;   # next internal tick to process
-my $finished = 0;   # has the circle ended?
+my $base;         # daemon tick we joined on, so our counting starts at zero
+my $next     = 0; # next internal tick to process
+my $finished = 0; # has the circle ended?
 
 my $cb = sub ($self, $tick) {
     return if $finished;
