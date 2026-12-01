@@ -19,7 +19,7 @@ use Music::VoiceGen ();               # voices!
 my %opt = (
     addr     => 9000,        # udp port
     port     => 'nvision',   # required MIDI device name fragment
-    channels => '4,5',       # two or more distinct midi channels (0 .. 15)
+    channels => '4,5',       # two or more distinct midi channels (1 .. 16)
     octave   => 2,           # 0 .. 9
     num      => 3,           # number of octaves
     scale    => 'major',     # scale name
@@ -68,7 +68,7 @@ for my ($i, $ch) (indexed @channels) {
     my @pool = map {
         get_scale_MIDI($opt{tonic}, $opt{octave} + $i + $_, $opt{scale})
     } 0 .. $opt{num} - 1;
-    $voice{$ch} = Music::VoiceGen->new(
+    $voice{ $ch - 1 } = Music::VoiceGen->new(
         pitches   => \@pool,
         intervals => \@jumps,
     );
@@ -76,7 +76,7 @@ for my ($i, $ch) (indexed @channels) {
 
 my %phrase;
 for my $ch (@channels) {
-    $phrase{$ch} = Music::Duration::Partition->new(
+    $phrase{ $ch - 1 } = Music::Duration::Partition->new(
         size => 4, # in quarter-notes
         pool => $opt{bass} ? [qw(wn dhn hn qn)] : [qw(wn dhn hn dqn qn den en sn)],
     );
@@ -122,13 +122,13 @@ $c->invoke_worker($cb);
 
 sub trigger_notes ($i) {
     for my $ch (@channels) {
-        my $motif   = $phrase{$ch}->motif;
+        my $motif   = $phrase{ $ch - 1 }->motif;
         my $on_tick = $ticks;
         for my $duration (@$motif) {
             my $length = int(dura_size($duration) * $ppqn + 0.5) || 1;
             push @pending, {
-                channel  => $ch,
-                note     => $voice{$ch}->rand,
+                channel  => $ch - 1,
+                note     => $voice{ $ch - 1 }->rand,
                 on_tick  => $on_tick,
                 off_tick => $on_tick + $length,
             };
