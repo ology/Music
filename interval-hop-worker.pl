@@ -22,8 +22,8 @@ my %opt = (
     channels => '4,5',       # two or more distinct midi channels (0 .. 15)
     octave   => 2,           # 0 .. 9
     num      => 3,           # number of octaves
-    scale    => 'minor',     # scale name
-    tonic    => 'A',         # scale key base note
+    scale    => 'major',     # scale name
+    tonic    => 'C',         # scale key base note
     jumps    => '-3,-2,2,3', # allowed interval jumps
     verbose  => 0,
 );
