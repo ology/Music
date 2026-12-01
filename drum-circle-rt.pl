@@ -11,10 +11,12 @@
 # perl drum-circle-rt.pl --help                  # -? or --man
 # perl drum-circle-rt.pl --v --p='U2MIDI' --drummers=8 --u=9002
 # perl drum-circle-rt.pl --beats=5 --pool='thn tqn ten tsn'
+# perl drum-circle-rt.pl --range='35,45'         # only notes 35 .. 45
 # a second worker needs its own udp port (9000 .. 9015) and, if it shares
 # a MIDI port with the first, send_clock should be off for one of them.
 
 use v5.40;
+use Data::Dumper::Compact qw(ddc);
 use Getopt::Long qw(GetOptions);                 # cli processing
 use List::Util qw(shuffle);                      # unique drum choices
 use MIDI::ClockDaemon ();                        # timing
@@ -33,6 +35,7 @@ my %opt = (
     measures  => 4,              # bars each drummer plays before the next joins
     beats     => 4,              # beats in a drummer's phrase motif (and a bar)
     pool      => 'qn den en sn', # pool of possible phrase durations
+    range     => -1,             # 'min,max' note numbers (0 .. 127) or -1 for all
     verbose   => 0,
 );
 GetOptions(\%opt,
@@ -43,6 +46,7 @@ GetOptions(\%opt,
     'measures=i',
     'beats=i',
     'pool=s',
+    'range=s',
     'verbose|v',
     'help|?',
     'man',
@@ -60,13 +64,25 @@ my $kit = MIDI::Drummer::Tiny->new;
 
 # Collect the percussion instruments you wish to hear
 my @drums = (
-    # $kit->mute_hi_conga, $kit->cabasa, $kit->maracas, $kit->hi_bongo, $kit->mute_triangle, # 5 QUIET ONES
+    $kit->mute_hi_conga, $kit->cabasa, $kit->maracas, $kit->hi_bongo, $kit->mute_triangle, # 5 QUIET ONES
     $kit->low_bongo, $kit->open_hi_conga, $kit->low_conga, $kit->short_guiro, $kit->claves, $kit->hi_wood_block, $kit->low_wood_block, # 7
     $kit->high_agogo, $kit->low_agogo, $kit->tambourine, $kit->cowbell, $kit->open_triangle, # 5
-    # $kit->vibraslap, $kit->high_timbale, $kit->low_timbale, $kit->mute_cuica, $kit->open_cuica, # 5
-    # $kit->hi_tom, $kit->hi_mid_tom, $kit->low_mid_tom, $kit->low_tom, $kit->hi_floor_tom, $kit->low_floor_tom, # 6 drum kit toms
-    # $kit->kick, $kit->snare, $kit->open_hh, $kit->pedal_hh, # 4 Western backbeat
+    $kit->vibraslap, $kit->high_timbale, $kit->low_timbale, $kit->mute_cuica, $kit->open_cuica, # 5
+    $kit->hi_tom, $kit->hi_mid_tom, $kit->low_mid_tom, $kit->low_tom, $kit->hi_floor_tom, $kit->low_floor_tom, # 6 drum kit toms
+    $kit->kick, $kit->snare, $kit->open_hh, $kit->pedal_hh, # 4 Western backbeat
 );
+
+# keep only the instruments whose note is inside the allowed range
+if ($opt{range} ne '-1') {
+    my ($min, $max) = split /\s*,\s*/, $opt{range}, 2;
+    die "--range must look like 'min,max' (0 .. 127, min <= max), or -1 for all notes\n"
+        unless defined $min && defined $max
+            && $min =~ /\A\d+\z/ && $max =~ /\A\d+\z/
+            && $min <= $max && $max <= 127;
+    @drums = grep { $_ >= $min && $_ <= $max } @drums;
+    die "None of the enabled percussion instruments are in the note range $min,$max\n"
+        unless @drums;
+}
 
 say 'There are ', scalar(@drums), ' known percussion instruments.';
 die "Can't have more drummers ($opt{drummers}) than instruments!\n"
@@ -135,6 +151,7 @@ my $cb = sub ($self, $tick) {
     for my $t ($next .. $target) {
         # send everything scheduled for this tick
         if (my $events = delete $schedule{$t}) {
+            say ddc $events;
             for my $event (@$events) {
                 my ($method, @args) = @$event;
                 $self->midi_out->$method(@args);
@@ -168,6 +185,7 @@ drum-circle-rt.pl
   $ perl clock-daemon.pl 90                         # in another terminal
   $ perl drum-circle-rt.pl                          # use defaults
   $ perl drum-circle-rt.pl --drummers=8 --extend=2 --measures=3 --port='U2MIDI'
+  $ perl drum-circle-rt.pl --range='35,45'          # only notes 35 .. 45
   $ perl drum-circle-rt.pl --beats=5 --pool='thn tqn ten tsn' # 5/4 triplets? YMMV
 
 =head1 DESCRIPTION
@@ -191,7 +209,8 @@ Name fragment of the MIDI output.
 
 =item B<--drummers>
 
-Number of drummers, up to the number of enabled percussion instruments.
+Number of drummers, up to the number of enabled percussion instruments
+(within the B<--range>, if given).
 
 =item B<--measures>
 
@@ -208,6 +227,12 @@ Beats in each phrase motif (and in each bar).
 =item B<--pool>
 
 Space-separated pool of possible phrase durations.
+
+=item B<--range>
+
+A C<min,max> range of MIDI note numbers (0 .. 127). Only the enabled
+percussion instruments inside this range are played. Use C<-1> (the
+default) for no limit.
 
 =item B<--verbose> (or B<-v>)
 
