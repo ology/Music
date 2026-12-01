@@ -5,8 +5,7 @@
 #   perl clocked-euclidean-drum-fills.pl fluid 90
 #   perl clocked-euclidean-drum-fills.pl usb 100 -1
 
-use v5.36;
-use feature 'try';
+use v5.40;
 use Data::Dumper::Compact qw(ddc);
 use IO::Async::Loop ();
 use IO::Async::Timer::Periodic ();
