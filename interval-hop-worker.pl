@@ -25,6 +25,7 @@ my %opt = (
     scale    => 'major',     # scale name
     tonic    => 'C',         # scale key base note
     jumps    => '-3,-2,2,3', # allowed interval jumps
+    bass     => 0,           # are we the bass?
     verbose  => 0,
 );
 GetOptions(\%opt,
@@ -35,6 +36,7 @@ GetOptions(\%opt,
     'scale=s',
     'tonic=s',
     'jumps=s',
+    'bass',
     'verbose',
 );
 
@@ -72,7 +74,7 @@ my %phrase;
 for my $ch (@channels) {
     $phrase{$ch} = Music::Duration::Partition->new(
         size => 4, # in quarter-notes
-        pool => [qw(wn dhn hn dqn qn den en sn)],
+        pool => $opt{bass} ? [qw(wn dhn hn qn)] : [qw(wn dhn hn dqn qn den en sn)],
     );
 }
 
