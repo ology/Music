@@ -17,7 +17,7 @@ use Music::Scales qw(get_scale_MIDI); # pitches
 use Music::VoiceGen ();               # voices!
 
 my %opt = (
-    addr     => 9000,        # udp port
+    udp      => 9000,        # udp port
     port     => 'nvision',   # required MIDI device name fragment
     channels => '4,5',       # two or more distinct midi channels (1 .. 16)
     octave   => 2,           # 0 .. 9
@@ -29,7 +29,7 @@ my %opt = (
     verbose  => 0,
 );
 GetOptions(\%opt,
-    'addr=i',
+    'udp=i',
     'port=s',
     'channels=s',
     'octave=i',
@@ -49,7 +49,7 @@ if ($opt{bass}) {
 
 my $c = MIDI::ClockDaemon->new(
     port_name => $opt{port},
-    port_num  => $opt{addr},
+    port_num  => $opt{udp},
     verbose   => 1,
 );
 

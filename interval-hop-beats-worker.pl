@@ -26,7 +26,7 @@ use Music::SimpleDrumMachine ();                 # beats
 use Music::VoiceGen ();                          # voices
 
 my %opt = (
-    addr     => 9000,         # udp port of the clock daemon (9000 .. 9015)
+    udp      => 9000,         # udp port of the clock daemon (9000 .. 9015)
     drums    => 'fluidsynth', # drum synth name fragment
     alt_chan => 9,            # drum midi channel. -1 means "multi-timbral"
     port     => 'fluidsynth', # tonal synth name fragment
@@ -45,7 +45,7 @@ my %opt = (
     verbose  => 0,
 );
 GetOptions(\%opt,
-    'addr=i',
+    'udp=i',
     'drums=s',
     'alt_chan=s',
     'port=s',
@@ -94,7 +94,7 @@ say 'Hunk size ', $hunk, ' of ', scalar(@channels), ' channels: ',
 
 my $c = MIDI::ClockDaemon->new(
     port_name => $opt{port},
-    port_num  => $opt{addr},
+    port_num  => $opt{udp},
     verbose   => $opt{verbose} ? 1 : 0,
 );
 
