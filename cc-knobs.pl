@@ -12,8 +12,11 @@ use Mojo::Util 'getopt';
 use Storable qw(retrieve store);
 
 use constant PATCHES => './cc.dat';
+use constant MIDI_DB => 'https://api.midi.guide/v4/devices/';
 
-getopt \@ARGV, ['pass_through'], 's|synth=s' => \my $synth;
+getopt \@ARGV, ['pass_through'],
+  'm|manuf=s' => \my $manuf,
+  's|synth=s' => \my $synth;
 die "Usage: perl cc.pl daemon -l http://127.0.0.1:3333 -s synth_name\n"
   unless defined $synth;
 
@@ -27,14 +30,12 @@ END {
 }
 
 get '/' => sub ($c) {
-  my $name = $c->param('device') || '';
-  my $patch = $c->param('patch') || '';
+  my $name    = $c->param('device') || '';
+  my $patch   = $c->param('patch') || '';
   my $program = $c->param('program') // 0;
   my $devices = output_ports();
   # say ddc $devices;
-  unless (-e PATCHES) {
-    store({}, PATCHES);
-  }
+  store({}, PATCHES) unless -e PATCHES;
   my $patches = retrieve(PATCHES);
   $patches = [ keys %$patches ];
   $c->render(
@@ -164,6 +165,19 @@ plugin Config => { file => 'cc.conf' };
 plugin JSONConfig => { file => $synth . '-cc.json' };
 
 $cc_list = app->config->{cc_list};
+
+unless (defined $cc_list && keys %$cc_list) {
+  my $ua  = Mojo::UserAgent->new;
+  my $res = $ua->get("https://api.midi.guide/v4/devices/$manuf/$synth/")->result;
+  if ($res->is_success) {
+      my $data = $res->json->{ccs}{General};
+      for my $item (@$data) {
+        $cc_list->{ $item->{parameter_name} } = $item->{cc_msb};
+      }
+  } else {
+      die "Request failed: " . $res->message;
+  }
+}
 
 my $log = Mojo::Log->new(
   path  => app->config->{log_path},
