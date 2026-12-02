@@ -17,10 +17,8 @@ use constant MIDI_DB => 'https://api.midi.guide/v4/devices/';
 getopt \@ARGV, ['pass_through'],
   'm|manuf=s' => \my $manuf,
   's|synth=s' => \my $synth;
-die "Usage: perl cc.pl daemon -l http://127.0.0.1:3333 -s synth_name\n"
-  unless defined $synth;
 
-my ($device, $cc_list);
+my ($device, $cc_list, $manufacturers);
 
 END {
   if (defined $device) {
@@ -29,11 +27,55 @@ END {
   }
 }
 
+sub fetch_index () {
+  my $res = Mojo::UserAgent->new->get(MIDI_DB)->result;
+  die 'Request failed: ' . $res->message . "\n" unless $res->is_success;
+  return $res->json->{manufacturers};
+}
+
+sub fetch_manufacturers () {
+  my $index = fetch_index();
+  my @slugs = grep { my $slug = $_; grep { $_->{has_ccs} } values $index->{$slug}{devices}->%* } keys %$index;
+  return [ map { [ $_, $index->{$_}{name} ] } sort { lc $index->{$a}{name} cmp lc $index->{$b}{name} } @slugs ];
+}
+
+sub find_manufacturer ($synth) {
+  my $index = fetch_index();
+  for my $slug (sort keys %$index) {
+    return $slug if exists $index->{$slug}{devices}{$synth};
+  }
+  die "No manufacturer found for '$synth'\n";
+}
+
+sub fetch_ccs ($manuf, $synth) {
+  my $res = Mojo::UserAgent->new->get(MIDI_DB . "$manuf/$synth/")->result;
+  die 'Request failed: ' . $res->message . "\n" unless $res->is_success;
+  return $res->json->{ccs};
+}
+
+sub synth_candidates ($name) {
+  $name =~ s/:.*//;
+  $name =~ s/\s+\d+$//;
+  my $slug = lc $name;
+  $slug =~ s/[^a-z0-9]+/-/g;
+  $slug =~ s/^-|-$//g;
+  my @words = split /-/, $slug;
+  return map { join '-', @words[0 .. $_ - 1] } reverse 2 .. @words;
+}
+
 get '/' => sub ($c) {
   my $name    = $c->param('device') || '';
   my $patch   = $c->param('patch') || '';
   my $program = $c->param('program') // 0;
   my $devices = output_ports();
+  unless (defined $manufacturers) {
+    try {
+      $manufacturers = fetch_manufacturers();
+    }
+    catch ($e) {
+      $c->log->warn("Manufacturer list failed: $e");
+    }
+  }
   # say ddc $devices;
   store({}, PATCHES) unless -e PATCHES;
   my $patches = retrieve(PATCHES);
@@ -41,6 +83,8 @@ get '/' => sub ($c) {
   $c->render(
     template => 'index',
     devices  => $devices,
+    manufacturers => $manufacturers // [],
+    manuf    => $manuf // '',
     device   => $name,
     connect  => $device,
     program  => $program,
@@ -64,7 +108,28 @@ post '/' => sub ($c) {
 
 post '/connect' => sub ($c) {
   my $name = $c->param('device');
+  my $maker = $c->param('manufacturer');
+  $manuf = $maker if $maker;
   $device = out_port($name) if $name;
+  if ($name && !defined $synth) {
+    $cc_list = undef;
+    if (defined $manuf) {
+      for my $candidate (synth_candidates($name)) {
+        try {
+          $cc_list = fetch_ccs($manuf, $candidate);
+        }
+        catch ($e) {
+          $cc_list = undef;
+        }
+        last if defined $cc_list && keys %$cc_list;
+      }
+      $c->flash(error => "No CCs found for '$name'")
+        unless defined $cc_list && keys %$cc_list;
+    }
+    else {
+      $c->flash(error => 'Select a manufacturer to look up CCs');
+    }
+  }
   $c->redirect_to($c->url_for('display')->query(device => $name));
 } => 'connect';
 
@@ -163,23 +228,9 @@ post '/delete' => sub ($c) {
 
 plugin Config => { file => 'cc.conf' };
 
-plugin JSONConfig => { file => $synth . '-cc.json' } if -e $synth . '-cc.json';
-$cc_list = app->config->{cc_list};
-
-unless (defined $cc_list && keys %$cc_list) {
-  my $ua  = Mojo::UserAgent->new;
-  my $res = $ua->get("https://api.midi.guide/v4/devices/$manuf/$synth/")->result;
-  if ($res->is_success) {
-      my $data = $res->json->{ccs};
-      # say ddc $data;
-      $cc_list = $data;
-      # for my $item (keys %$data) {
-      #   $cc_list->{ $item->{parameter_name} } = $item->{cc_msb};
-      # }
-      # say ddc $cc_list;
-  } else {
-      die "Request failed: " . $res->message;
-  }
+if (defined $synth) {
+  $manuf //= find_manufacturer($synth);
+  $cc_list = fetch_ccs($manuf, $synth);
 }
 
 my $log = Mojo::Log->new(
@@ -245,6 +296,15 @@ __DATA__
   <div class="d-flex flex-wrap align-items-end gap-3 p-3 mb-4 bg-light border rounded">
 
     <form action="<%= url_for('connect') %>" method="post" class="d-flex align-items-end gap-2">
+      <div>
+        <label class="form-label mb-0 small text-muted">Manufacturer</label>
+        <select name="manufacturer" class="form-select form-select-sm">
+          <option value="">Select...</option>
+% for my $m (@$manufacturers) {
+          <option value="<%= $m->[0] %>" <%= $m->[0] eq $manuf ? 'selected' : '' %>><%= $m->[1] %></option>
+% }
+        </select>
+      </div>
       <div>
         <label class="form-label mb-0 small text-muted">Device</label>
         <select name="device" class="form-select form-select-sm">
@@ -316,6 +376,10 @@ __DATA__
     </div>
 
   </div>
+
+% if (my $error = flash('error')) {
+  <div class="alert alert-warning"><%= $error %></div>
+% }
 
   <div class="card knob-card">
     <div class="card-body">
