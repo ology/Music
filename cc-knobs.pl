@@ -255,6 +255,7 @@ __DATA__
   <style>
     body { font-family: sans-serif; }
     .cc-value { display: inline-block; min-width: 2em; text-align: center; font-weight: 600; }
+    .ctl-wide { width: 12rem; }
     .knob-card { width: fit-content; max-width: 100%; }
     .knob-cell { width: 6.5rem; }
     .knob-name { line-height: 1.2; word-break: break-word; }
@@ -293,86 +294,83 @@ __DATA__
     <h2 class="h4 mb-0">CC Tweaker</h2>
   </div>
 
-  <div class="d-flex flex-wrap align-items-end gap-3 p-3 mb-4 bg-light border rounded">
+  <div class="p-3 mb-4 bg-light border rounded">
 
-    <form action="<%= url_for('connect') %>" method="post" class="d-flex align-items-end gap-2">
-      <div>
-        <label class="form-label mb-0 small text-muted">Manufacturer</label>
-        <select name="manufacturer" class="form-select form-select-sm">
-          <option value="">Select...</option>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+
+      <form action="<%= url_for('connect') %>" method="post" class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <label class="form-label mb-0 small text-muted text-nowrap">Manufacturer</label>
+          <select name="manufacturer" class="form-select form-select-sm ctl-wide">
+            <option value="">Select...</option>
 % for my $m (@$manufacturers) {
-          <option value="<%= $m->[0] %>" <%= $m->[0] eq $manuf ? 'selected' : '' %>><%= $m->[1] %></option>
+            <option value="<%= $m->[0] %>" <%= $m->[0] eq $manuf ? 'selected' : '' %>><%= $m->[1] %></option>
 % }
-        </select>
-      </div>
-      <div>
-        <label class="form-label mb-0 small text-muted">Device</label>
-        <select name="device" class="form-select form-select-sm">
+          </select>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label class="form-label mb-0 small text-muted text-nowrap">Device</label>
+          <select name="device" class="form-select form-select-sm ctl-wide">
 % for my $d (@$devices) {
-          <option value="<%= $d %>" <%= $d eq $device ? 'selected' : '' %>><%= $d %></option>
+            <option value="<%= $d %>" <%= $d eq $device ? 'selected' : '' %>><%= $d %></option>
+% }
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Connect</button>
+% if (defined $connect) {
+        <span class="status-circle green-circle" title="Connected"></span>
+% } else {
+        <span class="status-circle red-circle" title="Disconnected"></span>
+% }
+      </form>
+
+      <div class="d-flex align-items-center gap-2">
+        <label for="channel" class="form-label mb-0 small text-muted text-nowrap">Channel</label>
+        <select id="channel" class="form-select form-select-sm w-auto">
+% for my $n (0 .. 15) {
+          <option value="<%= $n %>"><%= $n + 1 %></option>
 % }
         </select>
       </div>
-      <button type="submit" class="btn btn-primary btn-sm">Connect</button>
-% if (defined $connect) {
-      <span class="status-circle green-circle align-self-bottom" title="Connected"></span>
-% } else {
-      <span class="status-circle red-circle align-self-bottom" title="Disconnected"></span>
-% }
-    </form>
 
-    <div class="vr d-none d-md-block"></div>
-
-    <div>
-      <label for="channel" class="form-label mb-0 small text-muted">Channel</label>
-      <select id="channel" class="form-select form-select-sm">
-% for my $n (0 .. 15) {
-        <option value="<%= $n %>"><%= $n + 1 %></option>
-% }
-      </select>
-    </div>
-
-    <div class="vr d-none d-md-block"></div>
-
-    <div>
-      <label for="program" class="form-label mb-0 small text-muted">Program</label>
-      <select name="program" id="program" class="form-select form-select-sm">
-        <option value="">Select...</option>
+      <div class="d-flex align-items-center gap-2">
+        <label for="program" class="form-label mb-0 small text-muted text-nowrap">Program</label>
+        <select name="program" id="program" class="form-select form-select-sm w-auto">
+          <option value="">Select...</option>
 % for my $p (0 .. 239) {
-        <option value="<%= $p %>" <%= $p eq $program ? 'selected' : '' %>><%= $p + 1 %></option>
+          <option value="<%= $p %>" <%= $p eq $program ? 'selected' : '' %>><%= $p + 1 %></option>
 % }
-      </select>
-    </div>
+        </select>
+      </div>
 
-    <div class="vr d-none d-md-block"></div>
-
-    <div>
-      <label class="form-label mb-0 small text-muted">Sequencer</label>
-      <div class="d-flex gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <label class="form-label mb-0 small text-muted text-nowrap">Sequencer</label>
         <button type="button" id="start" class="btn btn-success btn-sm">Start</button>
         <button type="button" id="stop" class="btn btn-outline-danger btn-sm">Stop</button>
       </div>
+
     </div>
 
-    <div class="vr d-none d-md-block"></div>
+    <div class="d-flex flex-wrap align-items-center gap-3">
 
-    <div class="d-flex align-items-end gap-2">
-      <div>
-        <label class="form-label mb-0 small text-muted">Patch</label>
-        <input type="text" name="patch" id="patch" class="form-control form-control-sm" size="10">
+      <div class="d-flex align-items-center gap-2">
+        <label for="patch" class="form-label mb-0 small text-muted text-nowrap">Patch</label>
+        <input type="text" name="patch" id="patch" class="form-control form-control-sm w-auto" size="10">
+        <button type="button" id="save" class="btn btn-primary btn-sm">Save</button>
       </div>
-      <button type="button" id="save" class="btn btn-primary btn-sm">Save</button>
-      <div>
-        <label class="form-label mb-0 small text-muted">Recall</label>
-        <select name="recall" id="recall" class="form-select form-select-sm">
+
+      <div class="d-flex align-items-center gap-2">
+        <label for="recall" class="form-label mb-0 small text-muted text-nowrap">Recall</label>
+        <select name="recall" id="recall" class="form-select form-select-sm ctl-wide">
           <option value="-">-</option>
 % for my $p (sort @$patches) {
           <option value="<%= $p %>" <%= $p eq $patch ? 'selected' : '' %>><%= $p %></option>
 % }
         </select>
+        <button type="button" id="delete" class="btn btn-outline-danger btn-sm"
+                onclick="if(!confirm('Delete patch?')) return false;">Delete</button>
       </div>
-      <button type="button" id="delete" class="btn btn-outline-danger btn-sm"
-              onclick="if(!confirm('Delete patch?')) return false;">Delete</button>
+
     </div>
 
   </div>
