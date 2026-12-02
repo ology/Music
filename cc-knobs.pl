@@ -162,18 +162,21 @@ post '/delete' => sub ($c) {
 } => 'delete';
 
 plugin Config => { file => 'cc.conf' };
-plugin JSONConfig => { file => $synth . '-cc.json' };
 
+plugin JSONConfig => { file => $synth . '-cc.json' } if -e $synth . '-cc.json';
 $cc_list = app->config->{cc_list};
 
 unless (defined $cc_list && keys %$cc_list) {
   my $ua  = Mojo::UserAgent->new;
   my $res = $ua->get("https://api.midi.guide/v4/devices/$manuf/$synth/")->result;
   if ($res->is_success) {
-      my $data = $res->json->{ccs}{General};
-      for my $item (@$data) {
-        $cc_list->{ $item->{parameter_name} } = $item->{cc_msb};
-      }
+      my $data = $res->json->{ccs};
+      # say ddc $data;
+      $cc_list = $data;
+      # for my $item (keys %$data) {
+      #   $cc_list->{ $item->{parameter_name} } = $item->{cc_msb};
+      # }
+      # say ddc $cc_list;
   } else {
       die "Request failed: " . $res->message;
   }
@@ -201,6 +204,7 @@ __DATA__
   <style>
     body { font-family: sans-serif; }
     .cc-value { display: inline-block; min-width: 2em; text-align: center; font-weight: 600; }
+    .knob-card { width: fit-content; max-width: 100%; }
     .knob-cell { width: 6.5rem; }
     .knob-name { line-height: 1.2; word-break: break-word; }
     .knob {
@@ -313,19 +317,22 @@ __DATA__
 
   </div>
 
-  <div class="card">
+  <div class="card knob-card">
     <div class="card-body">
-      <div class="d-flex flex-wrap gap-4">
-% for my $cc (sort { $ccs->{$a} <=> $ccs->{$b} } keys %$ccs) {
+% for my $section (sort keys %$ccs) {
+      <h3 class="h6 text-muted mt-3"><%= $section %></h3>
+      <div class="d-flex flex-wrap gap-4 mb-3">
+%   for my $param (sort { $a->{cc_msb} <=> $b->{cc_msb} } grep { defined $_->{cc_msb} } $ccs->{$section}->@*) {
         <div class="knob-cell text-center">
-          <div class="knob" id="knob-<%= $ccs->{$cc} %>" data-num="<%= $ccs->{$cc} %>"
-               tabindex="0" role="slider" aria-label="<%= $cc %>"
+          <div class="knob" id="knob-<%= $param->{cc_msb} %>" data-num="<%= $param->{cc_msb} %>"
+               tabindex="0" role="slider" aria-label="<%= $param->{parameter_name} %>"
                aria-valuemin="0" aria-valuemax="127" aria-valuenow="64"></div>
-          <div class="cc-value" id="value-<%= $ccs->{$cc} %>"><%= $value %></div>
-          <div class="knob-name small text-muted"><%= $cc %> (<%= $ccs->{$cc} %>)</div>
+          <div class="cc-value" id="value-<%= $param->{cc_msb} %>"><%= $value %></div>
+          <div class="knob-name small text-muted"><%= $param->{parameter_name} %> (<%= $param->{cc_msb} %>)</div>
         </div>
-% }
+%   }
       </div>
+% }
     </div>
   </div>
 
@@ -525,10 +532,11 @@ __DATA__
     var patch = $('#patch').val();
     var ccs = '';
 % my $i = 0;
-% my $last = keys(%$ccs) - 1;
-% for my $cc (sort { $ccs->{$a} <=> $ccs->{$b} } keys %$ccs) {
-    var value = $('#value-<%= $ccs->{$cc} %>').text();
-    ccs = ccs + '<%= $ccs->{$cc} %>:' + value;
+% my @params = sort { $a->{cc_msb} <=> $b->{cc_msb} } grep { defined $_->{cc_msb} } map { $ccs->{$_}->@* } keys %$ccs;
+% my $last = $#params;
+% for my $param (@params) {
+    var value = $('#value-<%= $param->{cc_msb} %>').text();
+    ccs = ccs + '<%= $param->{cc_msb} %>:' + value;
 %   if ($i < $last) {
       ccs = ccs + ', ';
 %   }
