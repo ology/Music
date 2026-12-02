@@ -355,7 +355,7 @@ __DATA__
 
       <div class="d-flex align-items-center gap-2">
         <label for="patch" class="form-label mb-0 small text-muted text-nowrap">Patch</label>
-        <input type="text" name="patch" id="patch" class="form-control form-control-sm w-auto" size="10">
+        <input type="number" name="patch" id="patch" class="form-control form-control-sm w-auto" size="10">
         <button type="button" id="save" class="btn btn-primary btn-sm">Save</button>
       </div>
 
