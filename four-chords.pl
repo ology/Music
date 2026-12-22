@@ -1,6 +1,7 @@
 #!/usr/bin/env perl
 
 use v5.40;
+use Data::Dumper::Compact qw(ddc);
 use MIDI::Util qw(setup_score midi_format);
 use Music::Chord::Note ();
 
@@ -9,12 +10,14 @@ my $score = setup_score();
 my $mcn = Music::Chord::Note->new;
 
 # 1. Define the 4 chords (Circle of Fifths diatonic subset: I - V - vi - IV)
-my @romans = ('I', 'V', 'vi', 'IV');
-my @chords = ('C', 'G', 'Am', 'F');
+# my @romans = ('I', 'V', 'vi', 'IV');
+my @romans = ('I', 'IV', 'V', 'vi');
+# my @chords = ('C', 'G', 'Am', 'F');
+my @chords = ('C', 'F', 'G', 'Am');
 
 # 2. Define the base transition weights (for step +0, +1, +2, +3)
 #    0.00 = stay, 0.65 = next (+1), 0.25 = skip (+2), 0.10 = back (-1)
-my @base_weights = (0.00, 0.65, 0.25, 0.10);
+my @base_weights = (0.00, 0.10, 0.65, 0.25);
 
 # 3. Build the 4x4 Circulant Transition Matrix dynamically
 my $n = scalar @chords;
@@ -38,19 +41,6 @@ for my $r (0 .. $n - 1) {
     );
 }
 print "\n";
-
-# 4. Function to pick the next state based on matrix row probabilities
-sub next_chord {
-    my ($current_idx, $mat_ref) = @_;
-    my $rand_val   = rand();
-    my $cumulative = 0.0;
-
-    for my $next_idx (0 .. $n - 1) {
-        $cumulative += $mat_ref->[$current_idx][$next_idx];
-        return $next_idx if $rand_val <= $cumulative;
-    }
-    return ($current_idx + 1) % $n; # Fallback
-}
 
 # 5. Generate a 16-step cyclic loop starting on I (index 0)
 my $steps   = 16;
@@ -76,3 +66,15 @@ for my $name (@progression_chords) {
 }
 
 $score->write_score('four-chords.mid');
+
+# 4. Function to pick the next state based on matrix row probabilities
+sub next_chord ($current_idx, $mat_ref) {
+    my $rand_val   = rand();
+    my $cumulative = 0.0;
+
+    for my $next_idx (0 .. $n - 1) {
+        $cumulative += $mat_ref->[$current_idx][$next_idx];
+        return $next_idx if $rand_val <= $cumulative;
+    }
+    return ($current_idx + 1) % $n; # Fallback
+}
