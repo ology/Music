@@ -15,8 +15,7 @@ my @romans = ('I', 'IV', 'V', 'vi');
 # my @chords = ('C', 'G', 'Am', 'F');
 my @chords = ('C', 'F', 'G', 'Am');
 
-# 2. Define the base transition weights (for step +0, +1, +2, +3)
-#    0.00 = stay, 0.65 = next (+1), 0.25 = skip (+2), 0.10 = back (-1)
+# 2. Define the base transition weights
 my @base_weights = (0.00, 0.10, 0.65, 0.25);
 
 # 3. Build the 4x4 Circulant Transition Matrix dynamically
