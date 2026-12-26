@@ -14,7 +14,9 @@ my $ua = Mojo::UserAgent->new(
     request_timeout => $timeout,
 );
 
-say ddc search_artist($name)->{artists}[0]{tags};
+my $results = search_artist($name)->{artists}[0]{tags};
+my $tags    = join ', ', map { $_->{name}  } @$results;
+say "Tags: $tags";
 
 sub search_artist ($artist) {
     my $mb = WebService::MusicBrainz->new;
