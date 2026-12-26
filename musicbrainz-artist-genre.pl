@@ -13,7 +13,7 @@ my $ua = Mojo::UserAgent->new(
     request_timeout => $timeout,
 );
 
-my $results = search_artist($name)->{artists}[0]{tags};
+my $results = search_artist($name);
 my $tags    = join ', ', map { $_->{name}  } @$results;
 say "Tags: $tags";
 
@@ -29,7 +29,7 @@ sub search_artist ($artist) {
         catch ($e) {
             chomp($error = $e);
         }
-        return $results unless $error;
+        return $results->{artists}[0]{tags} unless $error;
 
         die "Error: $error\n"
             unless $attempt < $attempts
