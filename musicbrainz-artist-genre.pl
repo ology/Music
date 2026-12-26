@@ -9,8 +9,10 @@ my $name     = shift || 'Gene Boggs';
 my $attempts = 4;
 my $timeout  = 10;
 
-my $ua = Mojo::UserAgent->new(connect_timeout => $timeout, request_timeout => $timeout);
-# monkey_patch 'WebService::MusicBrainz::Request', ua => sub { $ua };
+my $ua = Mojo::UserAgent->new(
+    connect_timeout => $timeout,
+    request_timeout => $timeout,
+);
 
 say ddc search_artist($name)->{artists}[0]{tags};
 
