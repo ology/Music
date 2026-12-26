@@ -23,7 +23,6 @@ sub search_artist ($artist) {
 
     for my $attempt (1 .. $attempts) {
         my ($results, $error);
-
         try {
             $results = $mb->search(artist => { artist => $artist });
             $error   = $results ? $results->{error} : 'Empty response';
@@ -31,7 +30,6 @@ sub search_artist ($artist) {
         catch ($e) {
             chomp($error = $e);
         }
-
         return $results unless $error;
 
         die "Error: $error\n"
