@@ -34,7 +34,7 @@ sub search_artist ($artist) {
 
         die "Error: $error\n"
             unless $attempt < $attempts
-            && $error =~ /timeout|connect|premature|rate limit|busy|unavailable|empty response/i;
+                && $error =~ /timeout|connect|premature|rate limit|busy|unavailable|empty response/i;
 
         my $delay = 2 ** ($attempt - 1);
         warn "Attempt $attempt failed, retrying in ${delay}s: $error\n";
