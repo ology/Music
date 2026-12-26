@@ -2,7 +2,6 @@
 use v5.40;
 use Data::Dumper::Compact qw(ddc);
 use Mojo::UserAgent ();
-use Mojo::Util qw(monkey_patch);
 use WebService::MusicBrainz ();
 
 my $name     = shift || 'Gene Boggs';
